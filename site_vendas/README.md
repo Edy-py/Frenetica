@@ -1,55 +1,112 @@
-# Edson Portões - Sistema Inteligente de Gestão (Versão Cloud)
+# 🛒 Site de Vendas — Frenética
 
-Este projeto foi desenvolvido para resolver um problema real de gestão na oficina familiar **Edson Portões**. O foco foi transformar processos manuais em uma plataforma digital intuitiva, integrando controle de inventário, fluxo de vendas e análise de dados financeiros em tempo real.
-
----
-
-## 🚀 Novidades da Versão 2.0 (Portfólio Full-Stack)
-Recentemente, o sistema foi migrado de uma arquitetura local para uma infraestrutura **Cloud**, trazendo:
-* **Banco de Dados em Nuvem:** Migração de SQLite para **PostgreSQL (Supabase)**, garantindo persistência global de dados.
-* **Segurança Robusta:** Implementação de autenticação com **Hashing de Senhas (Bcrypt)** e controle de acesso baseado em funções (Admin vs. Viewer).
-* **Infraestrutura Segura:** Gerenciamento de credenciais sensíveis via **Streamlit Secrets**.
+Aplicação web desenvolvida em **Python** com **Streamlit** para gerenciamento de vendas, catálogo de produtos, controle de estoque, gestão de associados e visualização de métricas da **Frenética**.
 
 ---
 
-## Stack Tecnológica
+## ✨ Funcionalidades
 
-Para este projeto, escolhi tecnologias que priorizam a robustez dos dados e a escalabilidade:
+Com base na arquitetura modular do sistema, a aplicação contempla:
 
-* **Linguagem:** Python 3.14+
-* **Interface (UI/UX):** [Streamlit](https://streamlit.io/) - Foco em usabilidade e design responsivo.
-* **Banco de Dados:** [PostgreSQL](https://www.postgresql.org/) hospedado no [Supabase](https://supabase.com/).
-* **ORM:** [SQLAlchemy](https://www.sqlalchemy.org/) - Para garantir a integridade dos dados e facilitar a manutenção.
-* **Segurança:** [Bcrypt](https://pypi.org/project/bcrypt/) - Criptografia de senhas para proteção de contas.
-* **Análise de Dados:** [Pandas](https://pandas.pydata.org/) & [Plotly](https://plotly.com/) - Processamento e visualização de métricas financeiras.
-
----
-
-## 🛠️ Desafios Técnicos Superados
-
-* **Persistência Full-Cloud:** Configuração de conexão segura entre Streamlit Cloud e Supabase, superando desafios de protocolo IPv6 e bloqueios de porta de rede.
-* **Resiliência de Conexão:** Implementação de **Connection Pooling (PgBouncer)** via porta 6543, otimizando o tráfego de dados e evitando quedas de sessão em ambientes serverless.
-* **Arquitetura de Segurança:** Criação de uma camada de autenticação que injeta CSS customizado para ocultar funcionalidades de escrita (Admin) para usuários comuns, garantindo a integridade do banco.
-* **Gerenciamento de Estado:** Uso de `st.session_state` para um carrinho de compras persistente e sincronização imediata de transações financeiras (Venda -> Baixa no Estoque -> Cálculo de Lucro).
+- **🔐 Autenticação (`auth.py`):** Controle de acesso e gerenciamento de sessões de usuários/administradores.
+- **🛍️ Loja e Compras (`compras.py`):** Vitrine de produtos, seleção de itens e fluxo de realização de pedidos.
+- **💰 Gestão de Vendas (`vendas.py`):** Registro, acompanhamento e controle das vendas realizadas.
+- **📦 Controle de Estoque (`estoque.py`):** Cadastro, atualização e monitoramento da disponibilidade dos produtos.
+- **🤝 Gestão de Associados (`associados.py`):** Cadastro e gerenciamento de associados e benefícios/parceiros.
+- **📊 Dashboard (`dashboard.py`):** Painel analítico com indicadores e resumo das operações.
+- **⚙️ Centralização de Textos (`strings_config.py`):** Facilita a manutenção e personalização dos textos exibidos na interface.
 
 ---
 
-## 📋 Módulos do Sistema
+## 📁 Estrutura de Pastas
 
-1.  **📊 Visualização:** Visão estratégica com gráficos de pizza para distribuição de lucro e barras para níveis críticos de estoque.
-2.  **📦 Estoque Centralizado:** CRUD completo com lógica de padronização de texto e formatação monetária automática.
-3.  **💰 Ponto de Venda (PDV):** Carrinho de compras dinâmico com estorno automático e geração de histórico para auditoria.
+```text
+site_vendas/
+├── .streamlit/
+│   └── config.toml          # Configurações de tema e comportamento do Streamlit
+├── icons/
+│   └── icone_aba.png        # Ícone exibido na aba do navegador (favicon)
+├── imagens/
+│   ├── parceiros/           # Logos e imagens de parceiros (ex: LOGOFNC.png)
+│   └── produtos/            # Fotos dos produtos, logo e banner da loja
+├── midia/                   # Arquivos de identidade visual (logo e banner)
+├── main.py                  # Ponto de entrada principal da aplicação
+├── auth.py                  # Módulo de autenticação e login
+├── compras.py               # Módulo de compras e vitrine
+├── vendas.py                # Módulo de gerenciamento de vendas
+├── estoque.py               # Módulo de controle de estoque
+├── associados.py            # Módulo de gestão de associados
+├── dashboard.py             # Painel de métricas e gráficos
+├── database.py              # Conexão e operações com o banco de dados
+├── data_manager.py          # Camada de manipulação e tratamento de dados
+├── strings_config.py        # Constantes e textos configuráveis da interface
+├── utils.py                 # Funções utilitárias compartilhadas
+├── requirements.txt         # Lista de dependências Python do projeto
+├── site_vendas.md           # Documentação auxiliar do módulo
+└── README.md                # Este arquivo
+```
 
 ---
 
-## 🔗 Acesso e Contato
+## 🚀 Pré-requisitos
 
-- **Link do App:** [Edson Portões - Gestão](https://gerenciamentoedsonportoes.streamlit.app/))
-- **Acesso como Visitante:** usuário -> `visitante` senha -> `visitante123`
-- **Autor:** Edílson Alves da Silva (Edy)
-- **LinkedIn:** [edy-py](https://www.linkedin.com/in/edy-py)
-- **Instagram:** [@edy-py](https://www.instagram.com/edy_python/)
-- **Formação:** *Estudante de Ciência da Computação - Universidade Federal de Catalão (UFCAT)*
+Antes de começar, certifique-se de ter instalado em sua máquina:
+
+- [Python 3.9+](https://www.python.org/downloads/)
+- `pip` (gerenciador de pacotes do Python)
+- [Git](https://git-scm.com/) (opcional, para clonar o repositório)
 
 ---
-> *Nota: Este repositório é um exemplo prático de como utilizo a tecnologia para gerar valor direto e automação em negócios reais.*
+
+## 🔧 Instalação e Execução
+
+1. **Clone o repositório** (caso ainda não tenha feito):
+   ```bash
+   git clone https://github.com/edy-py/frenetica.git
+   ```
+
+2. **Acesse a pasta `site_vendas`:**
+   ```bash
+   cd frenetica/site_vendas
+   ```
+
+3. **Crie e ative um ambiente virtual (recomendado):**
+   - **Windows:**
+     ```bash
+     python -m venv venv
+     venv\Scripts\activate
+     ```
+   - **Linux / macOS:**
+     ```bash
+     python3 -m venv venv
+     source venv/bin/activate
+     ```
+
+4. **Instale as dependências:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+5. **Execute a aplicação:**
+   ```bash
+   streamlit run main.py
+   ```
+
+Após executar o comando, a aplicação será aberta automaticamente no seu navegador padrão (geralmente em `http://localhost:8501`).
+
+---
+
+## ⚙️ Configurações e Personalização
+
+- **Aparência e Tema:** Edite o arquivo `.streamlit/config.toml` para ajustar cores, fontes e configurações do servidor Streamlit.
+- **Textos da Interface:** Altere títulos, mensagens e rótulos diretamente em `strings_config.py`.
+- **Banco de Dados e Segredos:** Caso utilize credenciais externas ou variáveis sensíveis em `database.py` ou `auth.py`, configure-as no arquivo `.streamlit/secrets.toml` (certifique-se de mantê-lo listado no `.gitignore` para não expor senhas).
+- **Novas Imagens:**
+  - Adicione fotos de novos itens em `imagens/produtos/`.
+  - Adicione logos de parceiros em `imagens/parceiros/`.
+
+---
+
+## 📝 Licença
+
+Este projeto pertence ao repositório **edy-py/frenetica**. Consulte o responsável pelo projeto para informações sobre uso e distribuição.
