@@ -66,6 +66,10 @@ def test_main_salva_somente_hashes(monkeypatch, tmp_path):
     assert SENHA not in gravado and gravado == copiado["input"]
 
 
-@pytest.mark.parametrize("senha", ["12345678", "Frenetica2026", "xx-edy-2026x", "ufcat-abc-1"])
+@pytest.mark.parametrize("senha", ["12345678", "Frenetica2026", "ufcat-abc-1"])
 def test_senhas_obvias_sao_recusadas(senha):
-    assert validar_forca_senha(senha, "edy")[0] is False
+    assert validar_forca_senha(senha)[0] is False
+
+
+def test_senha_pode_conter_o_usuario():
+    assert validar_forca_senha("edy-girassol-42")[0] is True

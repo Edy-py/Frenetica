@@ -34,21 +34,15 @@ def verificar_senha(senha, hash):
         return False
 
 
-def validar_forca_senha(senha, usuario=""):
-    """Diz se a senha pode ser usada. Retorna (True, "") ou (False, motivo).
-
-    Ponto único para novas regras; `usuario` está aqui para permitir regras
-    como "a senha não pode conter o nome de usuário".
-    """
+def validar_forca_senha(senha):
+    """Diz se a senha pode ser usada. Retorna (True, "") ou (False, motivo)."""
     if len(senha) < TAMANHO_MINIMO:
         return False, f"A senha precisa ter pelo menos {TAMANHO_MINIMO} caracteres."
     if len(senha.encode("utf-8")) > TAMANHO_MAXIMO_BYTES:
         return False, "A senha é longa demais (máximo de 72 bytes; acentos contam em dobro)."
-    minuscula, usuario = senha.lower(), usuario.strip().lower()
+    minuscula = senha.lower()
     if senha.isdigit():
         return False, "A senha não pode ter só números."
-    if usuario and usuario in minuscula:
-        return False, "A senha não pode conter o nome de usuário."
     if any(palavra in minuscula for palavra in PALAVRAS_OBVIAS):
         return False, "A senha é fácil de adivinhar: evite palavras como 'frenetica', 'ufcat' ou 'senha'."
     return True, ""

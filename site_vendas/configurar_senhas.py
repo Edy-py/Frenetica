@@ -22,7 +22,7 @@ def pedir_senha(usuario, opcional=False):
         senha = getpass(f"Senha nova de '{usuario}'{' (Enter para pular)' if opcional else ''}: ")
         if not senha and opcional:
             return None
-        valida, motivo = validar_forca_senha(senha, usuario)
+        valida, motivo = validar_forca_senha(senha)
         if not valida:
             print(f"  {motivo}")
         elif getpass("  Repita a senha: ") != senha:

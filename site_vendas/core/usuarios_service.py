@@ -69,10 +69,10 @@ def _validar_telefone(telefone):
     return digitos
 
 
-def _validar_senha(senha, usuario):
+def _validar_senha(senha):
     if senha.strip().upper() == SENHA_DE_EXEMPLO:
         raise ErroUsuario("Essa é a senha de exemplo. Escolha uma senha própria.")
-    valida, motivo = validar_forca_senha(senha, usuario)
+    valida, motivo = validar_forca_senha(senha)
     if not valida:
         raise ErroUsuario(motivo)
 
@@ -85,7 +85,7 @@ def _montar_usuario(usuario, nome, role, senha, deve_trocar_senha, telefone=None
         )
     nome, role = _validar_nome(nome), _validar_role(role)
     telefone = _validar_telefone(telefone)
-    _validar_senha(senha, usuario)
+    _validar_senha(senha)
     return Usuarios(
         usuario=usuario, nome=nome, role=role, telefone=telefone,
         senha_hash=gerar_hash(senha), deve_trocar_senha=deve_trocar_senha,
@@ -197,7 +197,7 @@ def trocar_propria_senha(session, usuario_id, senha_atual, senha_nova):
         raise ErroUsuario("A senha atual está incorreta.")
     if senha_nova == senha_atual:
         raise ErroUsuario("A nova senha precisa ser diferente da atual.")
-    _validar_senha(senha_nova, conta.usuario)
+    _validar_senha(senha_nova)
     conta.senha_hash = gerar_hash(senha_nova)
     conta.deve_trocar_senha = False
     session.commit()
@@ -258,7 +258,7 @@ def redefinir_senha(session, ator_id, usuario_id, senha_nova, deve_trocar_senha=
     if ator_id == usuario_id:
         raise ErroUsuario("Para a sua própria conta, use 'Trocar minha senha' na barra lateral.")
     conta = _buscar(session, usuario_id)
-    _validar_senha(senha_nova, conta.usuario)
+    _validar_senha(senha_nova)
     if deve_trocar_senha is None:
         deve_trocar_senha = conta.role not in PERFIS_COMPARTILHADOS
     conta.senha_hash = gerar_hash(senha_nova)
