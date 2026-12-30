@@ -1,9 +1,13 @@
-import pandas as pd
+# -*- coding: utf-8 -*-
+"""Monta as mensagens de confirmação dos pedidos e as envia pelo WhatsApp Desktop.
+
+O envio controla o teclado: não use o computador durante o processo. Para
+interromper, leve o mouse até um canto da tela (failsafe do PyAutoGUI).
+"""
 import ast
-import pyautogui as pg
-import pyperclip as pc
 
-
+# Células que não contêm uma lista ou um dicionário válido
+ERROS_DE_LEITURA = (ValueError, SyntaxError, TypeError)
 
 def gerar_mensagens(df):
     """
@@ -16,7 +20,7 @@ def gerar_mensagens(df):
     # --- Funções Internas de Apoio ---
     def calcular_valor(row):
         try: t_dict = ast.literal_eval(row['Tamanhos'])
-        except: t_dict = {'camisa': [], 'calça': [], 'top': []}
+        except ERROS_DE_LEITURA: t_dict = {'camisa': [], 'calça': [], 'top': []}
         
         pedido_orig = str(row['Pedidos'])
         gestao = str(row['Gestao']).lower() == 'sim'
@@ -45,7 +49,7 @@ def gerar_mensagens(df):
             if t_dict.get('calça'): partes.append(f"Calça: {', '.join(t_dict['calça'])}")
             if "Top" in pedido_nome: partes.append("Top: não informado")
             return " | ".join(partes)
-        except: return "Não informado"
+        except (*ERROS_DE_LEITURA, AttributeError): return "Não informado"
 
     def ajustar_nome(p):
         p = str(p)
@@ -67,14 +71,14 @@ def gerar_mensagens(df):
                 if x_str != "":
                     try:
                         x_str = str(int(float(x_str)))  # remove .0
-                    except:
-                        pass
+                    except (ValueError, OverflowError):
+                        pass  # não é número: mantém o texto
 
                     nova_lista.append(x_str)
 
             return nova_lista
 
-        except:
+        except ERROS_DE_LEITURA:
             return []
 
     # --- Processamento das Linhas ---
@@ -128,7 +132,16 @@ Está tudo correto? Caso precise mudar algo, nos avise! 🚀"""
     return lista_telefones, lista_mensagens
 
 
-def enviar_mensagem(telefone,mensagem):
+def enviar_mensagem(telefone, mensagem):
+    """Abre o WhatsApp Desktop e envia a mensagem para o telefone."""
+    if not telefone:
+        # Sem número, os atalhos cairiam no primeiro contato da lista.
+        raise ValueError("telefone não informado")
+
+    # Importados aqui para que gerar_mensagens funcione sem interface gráfica.
+    import pyautogui as pg
+    import pyperclip as pc
+
     pg.PAUSE = 0.5 # Tempo de pausa entre os comandos, pode ser ajustado conforme necessário
     pg.press('win')
     pg.write('WhatsApp')
@@ -161,6 +174,9 @@ def enviar_mensagem(telefone,mensagem):
 
 
 def enviar_lote(telefones, mensagens, df):
+    """Envia todas as mensagens e devolve os clientes (enviados, erros)."""
+    import pyautogui as pg
+
     enviados = []
     erros = []
 
@@ -172,10 +188,14 @@ def enviar_lote(telefones, mensagens, df):
             print(f"✅ {cliente}")
             enviados.append(cliente)
 
+        except pg.FailSafeException:
+            # Parada pedida pelo usuário: não seguir para os próximos clientes.
+            print(f"🛑 Envio interrompido em {cliente}. Confira se a mensagem saiu.")
+            erros.append(cliente)
+            break
+
         except Exception as e:
             print(f"❌ {cliente} -> {e}")
             erros.append(cliente)
 
     return enviados, erros
-
-
