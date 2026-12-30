@@ -122,12 +122,12 @@ def _instrucoes_primeiro_acesso(pendencia):
     st.warning(f"**Configuração pendente.** {pendencia}")
     st.markdown(
         "O responsável pelo sistema deve preencher, em `.streamlit/secrets.toml` "
-        "ou no painel **Secrets** do Streamlit Cloud, e reiniciar o app:"
+        "ou no painel **Secrets** do Streamlit Cloud, o texto gerado por `trocar-senhas.ps1`:"
     )
-    st.code('[admin_inicial]\nusuario = "..."\nsenha = "..."', language="toml")
+    st.code('[admin_inicial]\nusuario = "..."\nsenha_hash = "..."', language="toml")
     st.caption(
-        "Também valem as variáveis de ambiente ADMIN_USUARIO e ADMIN_SENHA. "
-        "A troca da senha é exigida no primeiro acesso."
+        "Também vale `senha` no lugar de `senha_hash`; nesse caso, a troca é exigida "
+        "no primeiro acesso."
     )
 
 

@@ -54,24 +54,28 @@ Abra `http://localhost:8501` no navegador.
 
 ## 🔑 Segredos e primeiro administrador
 
-1. Copie o modelo e preencha com os seus valores:
+**Jeito mais fácil (Windows).** Na raiz do projeto, rode no PowerShell:
 
-   ```bash
-   copy .streamlit\secrets.toml.example .streamlit\secrets.toml    # Windows
-   # cp .streamlit/secrets.toml.example .streamlit/secrets.toml    # Linux / macOS
-   ```
+```powershell
+powershell -ExecutionPolicy Bypass -File .\trocar-senhas.ps1
+```
 
-2. Preencha as chaves. Quem preferir pode usar as variáveis de ambiente; se as duas existirem, vale o `secrets.toml`.
+1. Digite as senhas novas do administrador e, se quiser, das contas `financeiro`, `vendedor`, `cliente` e `parceiro`.
+2. O script salva os hashes em `site_vendas/.streamlit/secrets.toml` e copia o texto para a área de transferência.
+3. No Streamlit Cloud, em **Settings > Secrets**, cole o texto abaixo de `[database]` e salve.
 
-   | Seção e chave | Variável de ambiente | Uso |
-   |---|---|---|
-   | `[database]` `url` | `DATABASE_URL` | Banco PostgreSQL. Sem ela, o portal usa o SQLite local `frenetica_local.db` |
-   | `[admin_inicial]` `usuario` | `ADMIN_USUARIO` | Login do primeiro administrador |
-   | `[admin_inicial]` `senha` | `ADMIN_SENHA` | Senha provisória do primeiro administrador |
+As contas são criadas **somente enquanto não houver nenhum administrador ativo**. Depois disso, senhas e contas são
+gerenciadas no próprio portal (aba **Usuários** e **Trocar minha senha**), e rodar o script de novo não muda nada lá.
 
-3. Abra o portal. O primeiro administrador é criado **somente se não houver nenhum administrador ativo** e precisa
-   trocar a senha no primeiro acesso. Depois disso, apague a seção `[admin_inicial]`.
-4. As demais contas são criadas na aba **Usuários**, visível só para administradores.
+Para configurar à mão, copie `.streamlit/secrets.toml.example` para `.streamlit/secrets.toml`:
+
+| Seção e chave | Variável de ambiente | Uso |
+|---|---|---|
+| `[database]` `url` | `DATABASE_URL` | Banco PostgreSQL. Sem ela, o portal usa o SQLite local `frenetica_local.db` |
+| `[admin_inicial]` `usuario` | `ADMIN_USUARIO` | Login do primeiro administrador |
+| `[admin_inicial]` `senha_hash` | `ADMIN_SENHA_HASH` | Hash bcrypt gerado pelo script |
+| `[admin_inicial]` `senha` | `ADMIN_SENHA` | Alternativa ao hash: senha provisória, com troca obrigatória no primeiro acesso |
+| `[contas_iniciais]` *perfil* | — | Hash da conta de cada perfil (opcional) |
 
 O `secrets.toml` é ignorado pelo Git. **Nunca o envie para o GitHub nem escreva senhas no código.** O banco guarda
 apenas o hash bcrypt das senhas.

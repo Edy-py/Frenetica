@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from core.config import ler_segredo
 from core.database import Usuarios
 from core.permissoes import PERFIS, PERFIS_COMPARTILHADOS
-from core.seguranca import gerar_hash, validar_forca_senha, verificar_senha
+from core.seguranca import gerar_hash, hash_valido, validar_forca_senha, verificar_senha
 from core.utils import validar_telefone
 
 MAX_TENTATIVAS = 5
@@ -282,6 +282,8 @@ def excluir(session, ator_id, usuario_id):
 def garantir_admin_inicial(session):
     """Cria o primeiro administrador a partir de `[admin_inicial]` dos secrets.
 
+    Aceita `senha_hash` (gerado por trocar-senhas.ps1, sem troca obrigatória)
+    ou `senha` provisória. Junto, cria as contas de `[contas_iniciais]`.
     Só age quando não existe administrador ativo. Retorna None se o sistema tem
     administrador; caso contrário, o motivo de ainda não ter.
     """
@@ -289,13 +291,20 @@ def garantir_admin_inicial(session):
         return None
     usuario = str(ler_segredo("admin_inicial", "usuario", env="ADMIN_USUARIO", padrao=""))
     senha = str(ler_segredo("admin_inicial", "senha", env="ADMIN_SENHA", padrao=""))
-    if not usuario.strip() or not senha:
+    senha_hash = str(ler_segredo("admin_inicial", "senha_hash", env="ADMIN_SENHA_HASH", padrao=""))
+    if not usuario.strip() or not (senha or senha_hash):
         return "As credenciais do primeiro administrador ainda não foram configuradas."
     try:
-        session.add(_montar_usuario(usuario, usuario.strip(), "admin", senha, True))
+        if senha_hash:
+            session.add(_conta_com_hash(usuario, "admin", senha_hash))
+        else:
+            session.add(_montar_usuario(usuario, usuario.strip(), "admin", senha, True))
+        session.flush()
+        _criar_contas_iniciais(session)
         session.commit()
     except ErroUsuario as erro:
-        return f"A configuração [admin_inicial] foi recusada. {erro}"
+        session.rollback()
+        return f"A configuração inicial foi recusada. {erro}"
     except IntegrityError:
         session.rollback()
         if _tem_admin(session):  # outra sessão criou no mesmo instante
@@ -303,6 +312,26 @@ def garantir_admin_inicial(session):
         return ("O usuário de [admin_inicial] já existe, mas não é um administrador ativo. "
                 "Informe outro nome de usuário.")
     return None
+
+
+def _conta_com_hash(usuario, role, senha_hash):
+    usuario = normalizar_usuario(usuario)
+    if not _FORMATO_USUARIO.fullmatch(usuario):
+        raise ErroUsuario("Nome de usuário inválido.")
+    if not hash_valido(senha_hash):
+        raise ErroUsuario(f"O hash da conta '{usuario}' está incompleto. Copie o texto de novo.")
+    return Usuarios(usuario=usuario, nome=usuario.capitalize(), role=role,
+                    senha_hash=senha_hash, deve_trocar_senha=False)
+
+
+def _criar_contas_iniciais(session):
+    """`[contas_iniciais]`: perfil = hash. O usuário tem o mesmo nome do perfil."""
+    for role in PERFIS:
+        senha_hash = ler_segredo("contas_iniciais", role)
+        if role == "admin" or not senha_hash:
+            continue
+        if session.scalar(select(Usuarios.id).where(Usuarios.usuario == role)) is None:
+            session.add(_conta_com_hash(role, role, str(senha_hash)))
 
 
 def _tem_admin(session):

@@ -12,8 +12,8 @@ from core import usuarios_service as servico
 from core.database import Usuarios, get_session
 from core.strings_config import NOMES_ABAS
 
-SENHA = "senha-de-teste-1"
-OUTRA = "senha-de-teste-2"
+SENHA = "Girassol-Azul-1"
+OUTRA = "Girassol-Azul-2"
 
 
 def _conta(session, usuario, role, ativo=True, trocar=False):
