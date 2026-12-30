@@ -1,6 +1,7 @@
-streamlit
-sqlalchemy
-psycopg2-binary
-bcrypt
-pandas
-plotly
+streamlit>=1.52,<2
+SQLAlchemy>=2.0.30,<3
+psycopg2-binary>=2.9.10,<3
+bcrypt>=4.1,<6
+pandas>=2.2,<4
+plotly>=6.0,<8
+pillow>=10.0

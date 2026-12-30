@@ -1,57 +1,99 @@
-# 🤖 Sistema de Automação de Mensagens - Atlética Frenética
+# ⚡ Frenética — Sistema de Gestão e Vendas
 
-Este projeto foi desenvolvido para automatizar e otimizar o processo de confirmação de pedidos e gestão de vendas da **Atlética Frenética (UFCAT)**. O sistema realiza desde o tratamento de dados brutos vindos do Google Forms até o envio de mensagens personalizadas via WhatsApp.
+Ferramentas da **Associação Atlética Acadêmica Thiago Jabur Bittar (Frenética)**, da UFCAT:
 
----
+| Pasta | O que é |
+|---|---|
+| [`site_vendas/`](site_vendas/README.md) | Portal web (Streamlit): loja, vendas, estoque, sócios, parceiros, mensagens, usuários e dashboard |
+| [`automacao_mensagens/`](#-automação-de-mensagens) | Scripts que rodam no computador da atlética e enviam mensagens pelo WhatsApp Desktop |
 
-## 🚀 Funcionalidades
+```text
+Frenetica/
+├── README.md
+├── site_vendas/
+│   ├── main.py              # Entrada do portal
+│   ├── core/                # Banco, login, permissões, regras e textos
+│   ├── paginas/             # Uma página por aba
+│   ├── tests/               # Testes automatizados
+│   └── README.md            # Instalação, senhas, perfis e publicação
+└── automacao_mensagens/
+    ├── enviar_fila.py       # Envia as mensagens que o portal colocou na fila
+    ├── limpar_tabela.py     # Organiza a planilha do Google Forms
+    ├── funcoes.py           # Monta as mensagens da planilha e envia em lote
+    ├── pedidos_frenetica_final_ficticios.xlsx   # Planilha de exemplo
+    └── requirements.txt
+```
 
-- **📥 Processamento de Planilhas:** Leitura e padronização de dados exportados do Excel.
-- **🧹 Limpeza de Dados:** Script dedicado para formatar telefones, tratar nomes de colunas e organizar listas de tamanhos e personalizações.
-- **💰 Cálculo de Valores Dinâmico:** Sistema que diferencia preços para membros da "Gestão" e aplica lógica de descontos para kits (ex: Kit Camisa + Calça ou Kit Top + Calça).
-- **✍️ Templates Personalizados:** Geração de mensagens automáticas que validam itens, tamanhos, cores, e informações de personalização (nome/número).
-- **📲 Envio Automatizado:** Integração com WhatsApp Desktop utilizando `PyAutoGUI` para disparos em lote.
-- **📄 Logs de Operação:** Monitorização de sucessos e erros durante o processo de envio.
+## 🚀 Começando
 
----
+Para rodar o portal, siga o [README do site_vendas](site_vendas/README.md). Em resumo:
 
-## 🛠️ Tecnologias Utilizadas
+```bash
+git clone https://github.com/edy-py/frenetica.git
+cd frenetica/site_vendas
+pip install -r requirements.txt
+streamlit run main.py
+```
 
-- **Python** (Core do projeto)
-- **Pandas:** Manipulação e limpeza de dados
-- **PyAutoGUI:** Automação de interface gráfica para envio de mensagens
-- **Pyperclip:** Gestão da área de transferência para textos formatados
-- **Regular Expressions (re):** Normalização e extração de padrões de texto
+Antes do primeiro acesso é preciso [configurar os segredos](site_vendas/README.md#-segredos-e-primeiro-administrador).
 
----
+## 🤖 Automação de mensagens
 
-## ⚙️ Como Funciona
+Os scripts controlam **teclado e mouse** do computador: não use a máquina durante o envio. Para interromper, leve o
+mouse até um canto da tela. É preciso um PC com **Windows** e o **WhatsApp Desktop** conectado na conta da atlética.
+O Streamlit Cloud não consegue enviar mensagens sozinho.
 
-1. **Limpeza:** O script `limpar_tabela.py` lê o ficheiro `Formulário de Pedido - Atlética Frenética (respostas).xlsx`, normaliza os dados e gera o `pedidos_frenetica_final.xlsx`.
-2. **Processamento:** O módulo `funcoes.py` processa cada linha, calculando o valor total e montando a mensagem personalizada.
-3. **Automação:** O sistema utiliza comandos de teclado e rato para abrir o WhatsApp, procurar o contacto e colar a mensagem preparada.
+### Pedidos feitos no portal: `enviar_fila.py`
 
----
+Cada pedido grava mensagens numa fila: a confirmação para o cliente (com a chave Pix, quando for o caso) e o aviso
+para o vendedor. O caminho normal é enviá-las pela aba **Mensagens** do portal. Este script é opcional e faz o envio
+automático:
 
-## 📦 Estrutura do Repositório
+```bash
+cd site_vendas
+pip install -r requirements.txt -r ../automacao_mensagens/requirements.txt
 
-- `limpar_tabela.py`: Motor de pré-processamento e normalização.
-- `funcoes.py`: Lógica de negócio, templates de mensagens e rotinas de automação.
-- `.gitignore`: Protege ficheiros sensíveis, ambientes virtuais (`.venv`) e dados reais de clientes.
-- `pedidos_frenetica_final.xlsx`: Base de dados pronta para o disparo das mensagens.
+python ../automacao_mensagens/enviar_fila.py            # simulação: só mostra quantas estão pendentes
+python ../automacao_mensagens/enviar_fila.py --enviar   # envia e continua monitorando (Ctrl+C para parar)
+```
 
----
+Rode **de dentro de `site_vendas/`** e com o `.streamlit/secrets.toml` de produção; sem ele, o script consulta o banco
+local, e não os pedidos reais.
 
-## 📧 Contacto e Suporte
-- **E-mail:** `edilsonalvesprofissional@gmail.com`
-- **Instagram:** `edy-py`
-- **Linkedin:** [edy-py](www.linkedin.com/in/edy-py)  
+### Pedidos do Google Forms: `limpar_tabela.py` e `funcoes.py`
 
-Projeto desenvolvido por **Edy-py**.
+```bash
+cd automacao_mensagens
+pip install -r requirements.txt
+python limpar_tabela.py
+```
 
-- **Financeiro / Chave PIX:** `freneticaufcat@gmail.com`
-- **Responsável Financeiro:** Alfredo
+1. Salve em `automacao_mensagens/` a planilha exportada do Forms, com o nome
+   `Formulário de Pedido - Atlética Frenética (respostas).xlsx`.
+2. `limpar_tabela.py` padroniza telefones, tamanhos e personalizações e gera `pedidos_frenetica_final.xlsx` na mesma pasta.
+3. `funcoes.py` calcula os valores (com preços da gestão e descontos de kit), monta as mensagens e envia:
+
+```python
+import pandas as pd
+from funcoes import gerar_mensagens, enviar_lote
+
+df = pd.read_excel("pedidos_frenetica_final.xlsx")
+telefones, mensagens = gerar_mensagens(df)
+print(mensagens[0])  # confira antes de enviar, principalmente o valor total
+
+# enviados, erros = enviar_lote(telefones, mensagens, df)
+```
+
+> ⚠️ **As duas planilhas (a do Forms e a gerada) têm dados reais de clientes.** Nunca as envie para o GitHub; guarde-as em
+> `dados_reais/`, que o Git ignora, quando terminar.
+
+## 🔒 Segurança
+
+- Senhas, hashes e a URL do banco nunca ficam no código: veja [Segredos](site_vendas/README.md#-segredos-e-primeiro-administrador).
+- Antes de cada commit, confira no `git status` se não entrou planilha, banco `.db` ou `secrets.toml`.
+
+## 📧 Contato
+
+- **Autor:** Edílson Alves da Silva (Edy-py) — [GitHub](https://github.com/Edy-py) · [LinkedIn](https://www.linkedin.com/in/edy-py) · `edilsonalvesprofissional@gmail.com`
+- **Financeiro / chave Pix:** Alfredo — `freneticaufcat@gmail.com`
 - **Instituição:** Universidade Federal de Catalão (UFCAT)
-
----
-> **Nota:** Certifique-se de que o WhatsApp Desktop está aberto e em primeiro plano antes de iniciar o envio em lote.

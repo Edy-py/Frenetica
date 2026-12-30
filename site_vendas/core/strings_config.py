@@ -7,7 +7,8 @@
 # © 2026 - Todos os direitos reservados.
 # """
 
-from utils import format_currency
+from core.config import BASE_DIR
+from core.utils import format_currency
 
 # ==============================================================================
 # 1. IDENTIDADE E CONFIGURAÇÕES GERAIS
@@ -19,7 +20,7 @@ VALOR_ADESAO_SOCIO = 10.00
 
 COR_AZUL_MARCA = "#031875"
 COR_AMARELO_MARCA = "#FFD700"
-BANNER_ARQUIVO = "midia/LOGOFNC.png"
+BANNER_ARQUIVO = str(BASE_DIR / "midia" / "LOGOFNC.png")
 
 # --- FINANCEIRO ---
 FINANCEIRO_RESPONSAVEL = "Alfredo"
@@ -31,7 +32,7 @@ LINK_WHATSAPP_FIN = f"https://wa.me/55{FINANCEIRO_WHATSAPP}?text=Olá! Segue o c
 # 2. MENU PRINCIPAL (Usado no main.py)
 # ==============================================================================
 TITULO_PAGINA = f"Portal {ATLETICA_NOME} - Gestão"
-ICON_PAGINA = "icons/icone_aba.png"
+ICON_PAGINA = str(BASE_DIR / "icons" / "icone_aba.png")
 TEXTO_BANNER = f"ATLÉTICA {ATLETICA_NOME.upper()}"
 
 NOMES_ABAS = {
@@ -41,7 +42,9 @@ NOMES_ABAS = {
     "associados": "👥 Associados",
     "compras": "🛒 Compras",
     "loja": "🛒 Loja " + ATLETICA_NOME,
-    "parceiros": "🌟 Parceiros"
+    "parceiros": "🌟 Parceiros",
+    "usuarios": "🔐 Usuários",
+    "mensagens": "💬 Mensagens"
 }
 
 # ==============================================================================
@@ -204,5 +207,5 @@ MSG_SUCESSO_PARCERIA = "Parceria adicionada com sucesso"
 
 MSG_ERRO_SOCIO_NAO_ENCONTRADO = "CPF não encontrado!"
 
-LOGO_ARQUIVO = "site_vendas/icons/icone_aba.png"
+LOGO_ARQUIVO = ICON_PAGINA
 

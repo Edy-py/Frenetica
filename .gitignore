@@ -10,3 +10,15 @@ anunciar_eventos/
 site_vendas/.streamlit/secrets.toml
 imagens/parceiros/*.png
 imagens/produtos/*.png
+
+# Segredos e bancos locais: nunca versionar
+**/.streamlit/secrets.toml
+.env
+.env.*
+*.db
+*.sqlite3
+.pytest_cache/
+
+# Planilhas reais de clientes (só a fictícia pode ser versionada)
+automacao_mensagens/*.xlsx
+!automacao_mensagens/pedidos_frenetica_final_ficticios.xlsx
